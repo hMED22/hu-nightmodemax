@@ -1,7 +1,12 @@
 package com.example.nightmodemax
 
 import android.app.UiModeManager
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -16,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.example.nightmodemax.ui.theme.NightModeMaxTheme
 
 class MainActivity : ComponentActivity() {
@@ -40,8 +46,52 @@ fun NightModeScreen() {
     val context = LocalContext.current
     var statusText by remember { mutableStateOf("") }
 
-    LaunchedEffect(Unit) {
+    // Function to update status text
+    fun updateStatus() {
         statusText = getStatusText(context)
+    }
+
+    // Effect to register BroadcastReceiver
+    DisposableEffect(context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                if (intent?.action == "AUTONAVI_STANDARD_BROADCAST_RECV") {
+                    // "EXTRA_HEADLIGHT_STATE", !z3 -> so if true, headlights are on (Night Mode?)
+                    // The snippet says: intent.putExtra("EXTRA_HEADLIGHT_STATE", !z3);
+                    // It's ambiguous what !z3 means without context, but usually:
+                    // Headlight state TRUE = Night Mode ON
+                    // Headlight state FALSE = Night Mode OFF
+                    
+                    // We'll assume the boolean value directly maps to "Night Mode Enabled"
+                    val isHeadlightOn = intent.getBooleanExtra("EXTRA_HEADLIGHT_STATE", false)
+                    
+                    // Optional: Check KEY_TYPE if needed, snippet has 10017
+                    // val keyType = intent.getIntExtra("KEY_TYPE", -1)
+                    
+                    setNightMode(context!!, isHeadlightOn)
+                    updateStatus()
+                    
+                    Toast.makeText(context, "Received Headlight State: $isHeadlightOn", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        val filter = IntentFilter("AUTONAVI_STANDARD_BROADCAST_RECV")
+        
+        // Register receiver with appropriate flags for Android 14+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            context.registerReceiver(receiver, filter)
+        }
+
+        onDispose {
+            context.unregisterReceiver(receiver)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        updateStatus()
     }
 
     Column(
@@ -64,7 +114,7 @@ fun NightModeScreen() {
         Button(
             onClick = {
                 setNightMode(context, true)
-                statusText = getStatusText(context)
+                updateStatus()
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -76,7 +126,7 @@ fun NightModeScreen() {
         Button(
             onClick = {
                 setNightMode(context, false)
-                statusText = getStatusText(context)
+                updateStatus()
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -86,7 +136,7 @@ fun NightModeScreen() {
         }
 
         OutlinedButton(
-            onClick = { statusText = getStatusText(context) },
+            onClick = { updateStatus() },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("🔄 Check Status", fontSize = 18.sp, modifier = Modifier.padding(8.dp))
@@ -100,6 +150,8 @@ private fun setNightMode(context: Context, enable: Boolean) {
 
     try {
         uiModeManager.nightMode = uiManagerMode
+        // Only show toast if triggered manually to avoid spamming from broadcast? 
+        // Keeping it for now as per previous logic.
         Toast.makeText(
             context,
             "Night mode " + (if (enable) "enabled" else "disabled"),
