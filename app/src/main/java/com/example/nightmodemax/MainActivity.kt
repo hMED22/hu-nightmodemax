@@ -5,8 +5,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -21,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import com.example.nightmodemax.ui.theme.NightModeMaxTheme
 
 class MainActivity : ComponentActivity() {
@@ -78,12 +75,7 @@ fun NightModeScreen() {
 
         val filter = IntentFilter("AUTONAVI_STANDARD_BROADCAST_RECV")
         
-        // Register receiver with appropriate flags for Android 14+
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
-        } else {
-            context.registerReceiver(receiver, filter)
-        }
+        context.registerReceiver(receiver, filter)
 
         onDispose {
             context.unregisterReceiver(receiver)
