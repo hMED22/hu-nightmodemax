@@ -1,4 +1,4 @@
-package com.example.nightmodemax.ui.theme
+package com.ahmedn.nightmodemax.ui.theme
 
 import android.app.Activity
 import android.os.Build

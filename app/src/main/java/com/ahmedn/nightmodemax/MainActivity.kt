@@ -1,4 +1,4 @@
-package com.example.nightmodemax
+package com.ahmedn.nightmodemax
 
 import android.app.UiModeManager
 import android.content.BroadcastReceiver
@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nightmodemax.ui.theme.NightModeMaxTheme
+import com.ahmedn.nightmodemax.ui.theme.NightModeMaxTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -52,7 +52,7 @@ fun NightModeScreen() {
     DisposableEffect(context) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
-                if (intent?.action == "AUTONAVI_STANDARD_BROADCAST_RECV" && intent.hasExtra("EXTRA_HEADLIGHT_STATE")) {
+                if (intent?.action == "AUTONAVI_STANDARD_BROADCAST_RECV") {
                     val isHeadlightOn = intent.getBooleanExtra("EXTRA_HEADLIGHT_STATE", false)
                     setNightMode(context!!, isHeadlightOn)
                     updateStatus()

@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.nightmodemax"
+    namespace = "com.ahmedn.nightmodemax"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.nightmodemax"
+        applicationId = "com.ahmedn.nightmodemax"
         minSdk = 28
         targetSdk = 28
         versionCode = 1
