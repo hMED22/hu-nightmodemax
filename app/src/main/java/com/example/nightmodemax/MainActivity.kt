@@ -52,19 +52,8 @@ fun NightModeScreen() {
     DisposableEffect(context) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
-                if (intent?.action == "AUTONAVI_STANDARD_BROADCAST_RECV") {
-                    // "EXTRA_HEADLIGHT_STATE", !z3 -> so if true, headlights are on (Night Mode?)
-                    // The snippet says: intent.putExtra("EXTRA_HEADLIGHT_STATE", !z3);
-                    // It's ambiguous what !z3 means without context, but usually:
-                    // Headlight state TRUE = Night Mode ON
-                    // Headlight state FALSE = Night Mode OFF
-                    
-                    // We'll assume the boolean value directly maps to "Night Mode Enabled"
+                if (intent?.action == "AUTONAVI_STANDARD_BROADCAST_RECV" && intent.hasExtra("EXTRA_HEADLIGHT_STATE")) {
                     val isHeadlightOn = intent.getBooleanExtra("EXTRA_HEADLIGHT_STATE", false)
-                    
-                    // Optional: Check KEY_TYPE if needed, snippet has 10017
-                    // val keyType = intent.getIntExtra("KEY_TYPE", -1)
-                    
                     setNightMode(context!!, isHeadlightOn)
                     updateStatus()
                     
@@ -142,8 +131,6 @@ private fun setNightMode(context: Context, enable: Boolean) {
 
     try {
         uiModeManager.nightMode = uiManagerMode
-        // Only show toast if triggered manually to avoid spamming from broadcast? 
-        // Keeping it for now as per previous logic.
         Toast.makeText(
             context,
             "Night mode " + (if (enable) "enabled" else "disabled"),
