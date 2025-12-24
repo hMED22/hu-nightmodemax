@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
-import android.widget.Toast
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -20,6 +20,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ahmedn.nightmodemax.ui.theme.NightModeMaxTheme
+
+private const val TAG = "NightModeMax"
 
 class MainActivity : ComponentActivity() {
 
@@ -52,12 +54,16 @@ fun NightModeScreen() {
     DisposableEffect(context) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
-                if (intent?.action == "AUTONAVI_STANDARD_BROADCAST_RECV") {
-                    val isHeadlightOn = intent.getBooleanExtra("EXTRA_HEADLIGHT_STATE", false)
-                    setNightMode(context!!, isHeadlightOn)
-                    updateStatus()
-                    
-                    Toast.makeText(context, "Received Headlight State: $isHeadlightOn", Toast.LENGTH_SHORT).show()
+                val key = "EXTRA_HEADLIGHT_STATE"
+                if (intent?.action == "AUTONAVI_STANDARD_BROADCAST_RECV" && intent.hasExtra(key)) {
+                    val headlightState = intent.getIntExtra(key, -1)
+
+                    if (headlightState == 1 || headlightState == 0) {
+                        setNightMode(context!!, headlightState == 1)
+                        updateStatus()
+                    } else {
+                        Log.w(TAG, "Ignored: Expected Int (0 or 1), got $headlightState (or wrong type)")
+                    }
                 }
             }
         }
@@ -131,13 +137,9 @@ private fun setNightMode(context: Context, enable: Boolean) {
 
     try {
         uiModeManager.nightMode = uiManagerMode
-        Toast.makeText(
-            context,
-            "Night mode " + (if (enable) "enabled" else "disabled"),
-            Toast.LENGTH_SHORT
-        ).show()
+        Log.i(TAG, "Night mode " + (if (enable) "enabled" else "disabled"))
     } catch (e: Exception) {
-        Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_LONG).show()
+        Log.e(TAG, "Error: ${e.message}", e)
     }
 }
 
