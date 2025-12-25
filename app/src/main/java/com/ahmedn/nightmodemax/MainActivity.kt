@@ -18,7 +18,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        
+        // Ensure service is running if enabled
         if (NightModeHelper.isReceiverEnabled(this)) {
             NightModeHelper.setReceiverEnabled(this, true)
         }
@@ -59,6 +60,23 @@ fun NightModeScreen() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
+        if (NightModeHelper.isProviderMissing) {
+             Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp)
+            ) {
+                Text(
+                    text = "⚠️ Warning: Content Provider not found on this device. Auto-switch feature will not work.",
+                    modifier = Modifier.padding(16.dp),
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+            }
+        }
+    
         Text(
             text = statusText,
             modifier = Modifier

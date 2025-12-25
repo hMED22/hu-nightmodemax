@@ -5,9 +5,15 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 object NightModeHelper {
     private const val TAG = "NightModeMax"
+
+    // Track if the provider is missing to show a warning in the UI
+    var isProviderMissing by mutableStateOf(false)
 
     fun setNightMode(context: Context, enable: Boolean) {
         val uiModeManager = context.getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
@@ -30,6 +36,7 @@ object NightModeHelper {
             PackageManager.COMPONENT_ENABLED_STATE_DISABLED
 
         try {
+            // Toggle the Boot Receiver
             pm.setComponentEnabledSetting(
                 componentName,
                 newState,
@@ -37,6 +44,7 @@ object NightModeHelper {
             )
             Log.i(TAG, "Receiver component " + (if (enabled) "enabled" else "disabled"))
 
+            // Start or Stop the Monitoring
             val app = context.applicationContext as? NightModeMaxApp
             if (app != null) {
                 if (enabled) {
