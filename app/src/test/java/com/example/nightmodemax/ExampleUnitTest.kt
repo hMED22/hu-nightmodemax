@@ -1,4 +1,4 @@
-package com.example.nightmodemax
+package com.ahmedn.nightmodemax
 
 import org.junit.Test
 

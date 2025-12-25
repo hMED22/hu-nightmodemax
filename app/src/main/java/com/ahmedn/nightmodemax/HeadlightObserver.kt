@@ -5,11 +5,12 @@ import android.database.ContentObserver
 import android.net.Uri
 import android.os.Handler
 import android.util.Log
+import androidx.core.net.toUri
 
 class HeadlightObserver(private val context: Context, handler: Handler) : ContentObserver(handler) {
 
     companion object {
-        val URI: Uri = Uri.parse("content://com.carocean.status.provider/sys")
+        val URI: Uri = "content://com.carocean.status.provider/sys".toUri()
         const val COLUMN_NAME = "SYS_LIGHT_CHECK"
         private const val TAG = "HeadlightObserver"
     }
