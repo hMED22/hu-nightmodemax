@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 
 class HeadlightService : Service() {
 
@@ -54,7 +55,7 @@ class HeadlightService : Service() {
             }
         }
         val filter = IntentFilter("AUTONAVI_STANDARD_BROADCAST_RECV")
-        registerReceiver(receiver, filter)
+        ContextCompat.registerReceiver(this, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
     }
 
     override fun onDestroy() {
