@@ -18,8 +18,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
-        // Ensure service is running if enabled
+
         if (NightModeHelper.isReceiverEnabled(this)) {
             NightModeHelper.setReceiverEnabled(this, true)
         }

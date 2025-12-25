@@ -3,7 +3,6 @@ package com.ahmedn.nightmodemax
 import android.app.UiModeManager
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
 
@@ -23,7 +22,7 @@ object NightModeHelper {
     }
 
     fun setReceiverEnabled(context: Context, enabled: Boolean) {
-        val componentName = ComponentName(context, HeadlightReceiver::class.java)
+        val componentName = ComponentName(context, BootReceiver::class.java)
         val pm = context.packageManager
         val newState = if (enabled)
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED
@@ -31,7 +30,6 @@ object NightModeHelper {
             PackageManager.COMPONENT_ENABLED_STATE_DISABLED
 
         try {
-            // Toggle the Boot Receiver
             pm.setComponentEnabledSetting(
                 componentName,
                 newState,
@@ -39,12 +37,15 @@ object NightModeHelper {
             )
             Log.i(TAG, "Receiver component " + (if (enabled) "enabled" else "disabled"))
 
-            // Start or Stop the Service immediately
-            val serviceIntent = Intent(context, HeadlightService::class.java)
-            if (enabled) {
-                context.startForegroundService(serviceIntent)
+            val app = context.applicationContext as? NightModeMaxApp
+            if (app != null) {
+                if (enabled) {
+                    app.startMonitoring()
+                } else {
+                    app.stopMonitoring()
+                }
             } else {
-                context.stopService(serviceIntent)
+                Log.e(TAG, "Application context is not NightModeMaxApp")
             }
 
         } catch (e: Exception) {
@@ -53,7 +54,7 @@ object NightModeHelper {
     }
 
     fun isReceiverEnabled(context: Context): Boolean {
-        val componentName = ComponentName(context, HeadlightReceiver::class.java)
+        val componentName = ComponentName(context, BootReceiver::class.java)
         val pm = context.packageManager
         val setting = pm.getComponentEnabledSetting(componentName)
         return setting == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||

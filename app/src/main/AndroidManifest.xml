@@ -3,10 +3,13 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <queries>
+        <provider android:authorities="com.carocean.status.provider" />
+    </queries>
 
     <application
+        android:name=".NightModeMaxApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -27,18 +30,14 @@
         </activity>
 
         <receiver
-            android:name=".HeadlightReceiver"
+            android:name=".BootReceiver"
+            android:enabled="true"
             android:exported="true"
             tools:ignore="ExportedReceiver">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
-        
-        <service 
-            android:name=".HeadlightService" 
-            android:enabled="true"
-            android:exported="false" />
     </application>
 
 </manifest>
