@@ -28,8 +28,8 @@ class NightModeMaxApp : Application() {
                     
                     headlightObserver = HeadlightObserver(this, Handler(Looper.getMainLooper()))
                     contentResolver.registerContentObserver(
-                        HeadlightObserver.URI,
-                        true,
+                        HeadlightObserver.OBSERVER_URI,
+                        false,
                         headlightObserver!!
                     )
                     // Initial check
